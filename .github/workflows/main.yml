@@ -1,0 +1,21 @@
+---
+- name: Configure RDP Settings on Windows
+  hosts: windows_servers
+  gather_facts: false
+  tasks:
+    - name: Enable Remote Desktop (RDP)
+      ansible.windows.win_powershell:
+        script: |
+          Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name "fDenyTSConnections" -Value 0
+          Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
+
+    - name: Set RDP Network Level Authentication (NLA)
+      ansible.windows.win_powershell:
+        script: |
+          Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -Name "UserAuthentication" -Value 1
+
+    - name: Ensure Remote Desktop service is running
+      ansible.windows.win_service:
+        name: TermService
+        start_mode: auto
+        state: started
